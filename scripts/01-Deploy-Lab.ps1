@@ -14,7 +14,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\config.ps1"
+. (Join-Path $PSScriptRoot 'config.ps1')
 
 if (-not (Get-AzContext)) { Connect-AzAccount | Out-Null }
 Write-Host "Subscription: $((Get-AzContext).Subscription.Name)" -ForegroundColor Cyan
@@ -53,4 +53,4 @@ Write-Host 'VM deployed.' -ForegroundColor Green
 Write-Host "  Name:          $($Lab.VmName)"
 Write-Host "  Public IP:     $ip"
 Write-Host "  Security type: $securityType"
-Write-Host "  Connect with:  mstsc /v:$ip   (user: $($Lab.AdminUsername))"
+Write-Host "  Connect with:  Remote Desktop (Windows) or Windows App (Mac) to $ip, user $($Lab.AdminUsername)"

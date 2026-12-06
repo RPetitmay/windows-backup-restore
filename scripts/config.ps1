@@ -1,5 +1,5 @@
 # Shared settings for every lab script. Edit these once, before you start.
-# Each script dot-sources this file:  . "$PSScriptRoot\config.ps1"
+# Each script dot-sources this file:  . (Join-Path $PSScriptRoot 'config.ps1')
 
 $Lab = @{
     Location        = 'eastus'                   # Keep the vault in the same region as the VM

@@ -2,7 +2,7 @@
 
 Back up a Windows Server 2025 VM with Azure Backup, permanently delete business files, restore them from a recovery point, and **prove** the restore worked by comparing SHA-256 hashes against the originals.
 
-Every step can be run with the PowerShell scripts in this repo or by hand in the Azure portal. Each step lists the screenshot to take as evidence.
+Every step can be run with the PowerShell scripts in this repo (on Windows or macOS) or by hand in the Azure portal. Each step lists the screenshot to take as evidence.
 
 ```mermaid
 flowchart LR
@@ -21,7 +21,7 @@ flowchart LR
 |---|---|
 | **Scenario** | A user permanently deletes a folder of finance and HR files. Restore it from last night's backup without restoring the whole VM. |
 | **Azure services** | Virtual Machines, Recovery Services vault, Azure Backup (Enhanced policy), Network Security Groups |
-| **Tools** | Az PowerShell module, Remote Desktop |
+| **Tools** | PowerShell 7 with the Az module, Remote Desktop (Windows) or Windows App (Mac) |
 | **OS** | Windows Server 2025 Datacenter: Azure Edition |
 | **Time** | About 2 hours, most of it waiting for the first backup |
 | **Cost** | A few US dollars if you run it in one sitting and run the cleanup script |
@@ -61,7 +61,11 @@ images/                  Your screenshots go here
 ## Prerequisites
 
 - An Azure subscription where you can create resources
-- PowerShell 7 and the Az module: `Install-Module Az -Scope CurrentUser`
+- PowerShell 7
+  - Windows: `winget install Microsoft.PowerShell`
+  - Mac: `brew install --cask powershell`, then start it with `pwsh`
+- The Az module, installed from inside PowerShell 7: `Install-Module Az -Scope CurrentUser`
+- A Remote Desktop client: built into Windows; on a Mac, install **Windows App** from the Mac App Store
 - Sign in: `Connect-AzAccount`
 - Review `scripts/config.ps1` and change the region or names if you want
 
@@ -70,7 +74,7 @@ images/                  Your screenshots go here
 ### 1. Deploy the VM
 
 ```powershell
-.\scripts\01-Deploy-Lab.ps1
+./scripts/01-Deploy-Lab.ps1
 ```
 
 This creates the resource group, a network security group that allows RDP **only from your current public IP**, and a Windows Server 2025 VM. You're prompted for the admin password, which is never saved to a file.
@@ -82,7 +86,7 @@ This creates the resource group, a network security group that allows RDP **only
 ### 2. Create the vault and protect the VM
 
 ```powershell
-.\scripts\02-Configure-Backup.ps1
+./scripts/02-Configure-Backup.ps1
 ```
 
 - Creates a Recovery Services vault **in the same region as the VM** (Azure Backup requires this).
@@ -95,7 +99,7 @@ This creates the resource group, a network security group that allows RDP **only
 
 ### 3. Create test data
 
-RDP into the VM, copy the `vm` folder over, and run:
+Connect to the VM over Remote Desktop and copy the `vm` folder into it. On a Mac, the easiest way is in Windows App: edit the VM's connection, go to **Folders**, and share the folder that holds the repo. It then shows up in the VM's File Explorer under *This PC*. In the VM, open PowerShell as Administrator, go to the `vm` folder, and run:
 
 ```powershell
 .\New-TestData.ps1
@@ -110,7 +114,7 @@ This creates `C:\LabData` (an invoice CSV, an HR checklist, an app config file a
 From your own computer:
 
 ```powershell
-.\scripts\03-Run-Backup.ps1
+./scripts/03-Run-Backup.ps1
 ```
 
 This starts an on-demand backup, checks its status every minute, and prints the total time and the recovery points. The first backup copies the whole disk, so expect 30 to 90 minutes.
@@ -134,12 +138,12 @@ This permanently deletes `C:\LabData` (it skips the Recycle Bin) and records the
 **Mount the recovery point.** From your computer:
 
 ```powershell
-.\scripts\04-File-Recovery.ps1 -Mount
+./scripts/04-File-Recovery.ps1 -Mount
 ```
 
 This downloads the file-recovery executable and prints a one-time password. You can also do this in the portal: VM > Backup > File Recovery > pick the recovery point > Download Executable.
 
-Copy the `.exe` into the VM, run it **as Administrator**, and enter the password. The backed-up disks appear as new drive letters (for example `F:`).
+Copy the `.exe` into the VM, run it **as Administrator**, and enter the password. On a Mac it's simpler to skip the script and download the executable from inside the VM: open Edge in the VM, sign in to the Azure portal, and use VM > Backup > File Recovery > Download Executable, which also shows the password. The backed-up disks appear as new drive letters (for example `F:`).
 
 📸 `07-recovery-point-mounted.png`: File Explorer showing the mounted recovery volumes.
 
@@ -156,7 +160,7 @@ Every file is copied back, hashed, and compared with the manifest. The script pr
 **Close access.** From your computer:
 
 ```powershell
-.\scripts\04-File-Recovery.ps1 -Unmount
+./scripts/04-File-Recovery.ps1 -Unmount
 ```
 
 Access closes on its own after 12 hours, but closing it right away is good practice.
@@ -164,7 +168,7 @@ Access closes on its own after 12 hours, but closing it right away is good pract
 ### 7. Clean up
 
 ```powershell
-.\scripts\99-Remove-Lab.ps1
+./scripts/99-Remove-Lab.ps1
 ```
 
 A vault can't be deleted while it still holds backup data, so the script stops protection and deletes the recovery points first, then deletes the resource group. Check the portal afterwards to confirm the resource group is gone.

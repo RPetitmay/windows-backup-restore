@@ -11,7 +11,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\config.ps1"
+. (Join-Path $PSScriptRoot 'config.ps1')
 
 # 1. Vault
 $vault = Get-AzRecoveryServicesVault -ResourceGroupName $Lab.ResourceGroup -Name $Lab.VaultName -ErrorAction SilentlyContinue

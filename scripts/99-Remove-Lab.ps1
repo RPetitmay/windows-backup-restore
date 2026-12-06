@@ -13,7 +13,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\config.ps1"
+. (Join-Path $PSScriptRoot 'config.ps1')
 
 if (-not $PSCmdlet.ShouldProcess($Lab.ResourceGroup, 'Delete all backup data and the resource group')) { return }
 

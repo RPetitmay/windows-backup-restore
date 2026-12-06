@@ -21,5 +21,11 @@ Some subscriptions turn on *always-on* soft delete or enhanced security for new 
 ### `Remove-AzResourceGroup` fails because of the vault
 The vault still holds backup items. Run `99-Remove-Lab.ps1`, which removes the backup data first. If items are soft-deleted, undelete them in the portal, then stop protection and delete the data again with soft delete turned off.
 
-### Can't connect over RDP
+### Can't connect over Remote Desktop
 Your public IP has probably changed since the NSG rule was created. Update the rule's source address in the portal (NSG > Inbound security rules > *Allow-RDP-From-My-IP*), or run `01-Deploy-Lab.ps1` again.
+
+### Running the scripts on a Mac
+- Run them from PowerShell 7 (`pwsh`), not from Terminal's default zsh shell.
+- Use forward slashes: `./scripts/01-Deploy-Lab.ps1`.
+- If `Connect-AzAccount` can't open a browser, run `Connect-AzAccount -UseDeviceAuthentication` and enter the code it shows at microsoft.com/devicelogin.
+- The scripts in `vm/` run inside the Windows VM, not on your Mac.

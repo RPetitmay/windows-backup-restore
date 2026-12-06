@@ -13,7 +13,7 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\config.ps1"
+. (Join-Path $PSScriptRoot 'config.ps1')
 
 $vault     = Get-AzRecoveryServicesVault -ResourceGroupName $Lab.ResourceGroup -Name $Lab.VaultName
 $container = Get-AzRecoveryServicesBackupContainer -ContainerType AzureVM -FriendlyName $Lab.VmName -VaultId $vault.ID

@@ -18,11 +18,11 @@
 param(
     [Parameter(ParameterSetName = 'Mount')]   [switch]$Mount,
     [Parameter(ParameterSetName = 'Unmount')] [switch]$Unmount,
-    [string]$DownloadPath = "$PSScriptRoot\..\recovery"
+    [string]$DownloadPath = (Join-Path (Split-Path $PSScriptRoot -Parent) 'recovery')
 )
 
 $ErrorActionPreference = 'Stop'
-. "$PSScriptRoot\config.ps1"
+. (Join-Path $PSScriptRoot 'config.ps1')
 
 $vault     = Get-AzRecoveryServicesVault -ResourceGroupName $Lab.ResourceGroup -Name $Lab.VaultName
 $container = Get-AzRecoveryServicesBackupContainer -ContainerType AzureVM -FriendlyName $Lab.VmName -VaultId $vault.ID
