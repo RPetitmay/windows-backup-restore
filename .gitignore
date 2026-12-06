@@ -1,0 +1,8 @@
+# File-recovery executables and anything downloaded from a recovery point
+recovery/
+*.exe
+
+# Never commit credentials
+*.pfx
+*.publishsettings
+.env
